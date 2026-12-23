@@ -120,6 +120,7 @@ use std::time::Duration;
 use lightcraft_engine::Session;
 use lightcraft_ui_egui::{LightcraftApp, Services, UiState};
 
+mod control_server;
 mod file_picker;
 mod modifiers;
 mod prefs_watch;
@@ -391,6 +392,12 @@ pub fn android_main(app: winit::platform::android::activity::AndroidApp) {
             // title bar and in-window menus (as on Windows and Linux).
             app.integrated_titlebar = false;
             app.native_menu = false;
+            let (control_rx, control_ok) =
+                control_server::start(control_server::DEFAULT_PORT, cc.egui_ctx.clone());
+            app = app.with_control(control_rx);
+            if control_ok {
+                log::info!("AI Control Server ready on 127.0.0.1:{}", control_server::DEFAULT_PORT);
+            }
             app.notices.extend(prefs_warning);
             if let Some(p) = problem {
                 app.library_problem = Some(p);
